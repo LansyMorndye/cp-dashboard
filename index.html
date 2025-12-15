@@ -1,1060 +1,521 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <title>CP Group | AI-Driven Market Opportunity Dashboard</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <!-- 引入 Chart.js CDN 用来画图 -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consumer Insights Dashboard | CP Group Demo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
-  <style>
-    :root {
-      --cp-green: #1e8b4a;
-      --cp-green-light: #e5f6ec;
-      --cp-gold: #f4b000;
-      --cp-bg: #f5faf7;
-      --cp-text: #15302b;
-      --card-radius: 18px;
-      --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.06);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-        Roboto, "PingFang SC", "Microsoft Yahei", sans-serif;
-    }
-
-    body {
-      background: var(--cp-bg);
-      color: var(--cp-text);
-    }
-
-    /* 顶部导航 */
-    header {
-      background: linear-gradient(120deg, #158342, #29a35b);
-      color: #fff;
-      padding: 16px 32px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: #ffd54f;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      color: #29513a;
-      font-size: 20px;
-    }
-
-    .brand-title {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .brand-title span:first-child {
-      font-size: 15px;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      opacity: 0.9;
-    }
-
-    .brand-title span:last-child {
-      font-size: 12px;
-      opacity: 0.8;
-    }
-
-    nav {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    nav button {
-      border: none;
-      padding: 8px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      cursor: pointer;
-      font-size: 13px;
-      backdrop-filter: blur(4px);
-      transition: background 0.15s, transform 0.1s;
-    }
-
-    nav button.active {
-      background: #fff;
-      color: #1e8b4a;
-      font-weight: 600;
-    }
-
-    nav button:hover {
-      background: rgba(255, 255, 255, 0.85);
-      color: #1e8b4a;
-      transform: translateY(-1px);
-    }
-
-    main {
-      max-width: 1200px;
-      margin: 20px auto 40px;
-      padding: 0 16px;
-    }
-
-    .section {
-      display: none;
-      animation: fadeIn 0.25s ease-out;
-    }
-
-    .section.active {
-      display: block;
-    }
-
-    h2.section-title {
-      font-size: 22px;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    h2.section-title span.emoji {
-      font-size: 24px;
-    }
-
-    .section-subtitle {
-      font-size: 13px;
-      color: #4a6359;
-      margin-bottom: 20px;
-    }
-
-    .card {
-      background: #fff;
-      border-radius: var(--card-radius);
-      box-shadow: var(--shadow-soft);
-      padding: 16px 18px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.6fr 1.4fr;
-      gap: 18px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (max-width: 900px) {
-      .grid-2,
-      .grid-3,
-      .grid-4 {
-        grid-template-columns: 1fr;
-      }
-      header {
-        padding: 12px 16px;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-      }
-      nav {
-        justify-content: flex-start;
-      }
-    }
-
-    .kpi-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .kpi {
-      flex: 1 1 120px;
-      background: var(--cp-green-light);
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(30, 139, 74, 0.18);
-    }
-
-    .kpi-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #4f7561;
-      margin-bottom: 4px;
-    }
-
-    .kpi-value {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--cp-green);
-    }
-
-    .kpi-extra {
-      font-size: 11px;
-      color: #6a8277;
-      margin-top: 2px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: rgba(30, 139, 74, 0.08);
-      font-size: 11px;
-      color: #406652;
-    }
-
-    .pill span.icon {
-      font-size: 14px;
-    }
-
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-      font-size: 12px;
-    }
-
-    .filters select {
-      padding: 4px 8px;
-      border-radius: 999px;
-      border: 1px solid #d0e2d8;
-      font-size: 12px;
-      outline: none;
-    }
-
-    .section-description {
-      font-size: 13px;
-      line-height: 1.6;
-      color: #435850;
-      margin-bottom: 12px;
-    }
-
-    ul.bullet {
-      font-size: 13px;
-      margin-left: 16px;
-      margin-bottom: 10px;
-      color: #435850;
-    }
-
-    ul.bullet li {
-      margin-bottom: 4px;
-    }
-
-    .info-box {
-      background: #fdfaf1;
-      border-radius: 12px;
-      border: 1px solid rgba(244, 176, 0, 0.35);
-      padding: 10px 12px;
-      font-size: 12px;
-      color: #6a5b2a;
-      margin-top: 12px;
-    }
-
-    .seg-card {
-      background: #fff;
-      border-radius: 14px;
-      border: 1px solid #e0eee5;
-      padding: 10px 12px;
-      font-size: 12px;
-      line-height: 1.6;
-    }
-
-    .seg-title {
-      font-weight: 600;
-      font-size: 13px;
-      margin-bottom: 2px;
-      color: var(--cp-green);
-    }
-
-    .seg-sub {
-      font-size: 11px;
-      color: #6f8479;
-      margin-bottom: 6px;
-    }
-
-    .platform-list p {
-      font-size: 12px;
-      margin-bottom: 6px;
-    }
-
-    .matrix-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      margin-top: 10px;
-    }
-
-    .matrix-table th,
-    .matrix-table td {
-      border: 1px solid #e0eee5;
-      padding: 6px 8px;
-      text-align: center;
-    }
-
-    .matrix-table th {
-      background: #f1f7f3;
-      font-weight: 600;
-    }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 12px;
-      padding: 3px 7px;
-      border-radius: 999px;
-      background: rgba(30, 139, 74, 0.08);
-      color: #285443;
-      margin-top: 4px;
-    }
-
-    .tag.red {
-      background: #fdecee;
-      color: #a4324a;
-    }
-
-    .tag.yellow {
-      background: #fff7e3;
-      color: #a67922;
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(3px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-  </style>
+    <style>
+        [x-cloak] { display: none !important; }
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f3f4f6; }
+        .sidebar-item-active { background-color: #eff6ff; border-right: 4px solid #2563eb; color: #1e40af; }
+        .sidebar-item:hover:not(.sidebar-item-active) { background-color: #f9fafb; }
+    </style>
 </head>
 
-<body>
-  <header>
-    <div class="brand">
-      <div class="brand-logo">CP</div>
-      <div class="brand-title">
-        <span>AI-DRIVEN MARKET OPPORTUNITY</span>
-        <span>For Grocery Platforms · Freshippo · Dingdong · Metro · ALDI</span>
-      </div>
-    </div>
-    <nav>
-      <button class="nav-btn active" data-target="overview">Overview</button>
-      <button class="nav-btn" data-target="analytics">Market Analytics</button>
-      <button class="nav-btn" data-target="competitor">Competitor Intel</button>
-      <button class="nav-btn" data-target="segmentation">Segmentation</button>
-      <button class="nav-btn" data-target="matrix">Opportunity Matrix</button>
-    </nav>
-  </header>
+<!-- 初始化 app 数据 -->
+<body class="text-gray-700 h-screen flex overflow-hidden" x-data="app()">
 
-  <main>
-    <!-- ========== SECTION: OVERVIEW ========== -->
-    <section id="overview" class="section active">
-      <h2 class="section-title">
-        <span class="emoji">🧠</span> Overview · 项目总览
-      </h2>
-      <p class="section-subtitle">
-        CP Group 正大集团 – AI 支持的生鲜平台市场机会分析 Demo 界面
-      </p>
+    <!-- 侧边栏 -->
+    <aside class="w-64 bg-white border-r border-gray-200 flex-shrink-0 flex flex-col justify-between h-full z-20">
+        <div>
+            <!-- Logo -->
+            <div class="p-6 flex items-center space-x-2 border-b border-gray-100">
+                <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold shadow-lg">CP</div>
+                <span class="text-xl font-bold tracking-tight text-gray-900">Insight<span class="text-blue-600">Hub</span></span>
+            </div>
 
-      <div class="card">
-        <p class="section-description">
-          本 Dashboard 通过 AI 支持的方式，帮助 CP Group 识别并比较
-          <strong>线上与线下生鲜平台（Freshippo、叮咚买菜、Metro、ALDI）</strong>
-          的市场机会，对接你们海报中的四个交付物：
-        </p>
-        <ul class="bullet">
-          <li><strong>Market Analytics Report（AI-Supported）</strong> – 平台 & 城市层面的市场指标对比</li>
-          <li><strong>Interactive Competitor Intelligence Dashboard</strong> – 竞品画像与定位</li>
-          <li><strong>Segmentation Model Output</strong> – 消费者 & 平台细分结果</li>
-          <li><strong>Opportunity–Product Matrix Simulation</strong> – 机会 × 品类矩阵 & 策略建议</li>
-        </ul>
+            <!-- 导航菜单 -->
+            <nav class="mt-6 px-4 space-y-2">
+                <p class="px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2" x-text="t('target_personas')"></p>
 
-        <div class="kpi-row" style="margin-top:8px;">
-          <div class="kpi">
-            <div class="kpi-label">Total GMV (Mock)</div>
-            <div class="kpi-value">¥86.3B</div>
-            <div class="kpi-extra">Across all platforms & cities</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Total Users (Mock)</div>
-            <div class="kpi-value">27.5M</div>
-            <div class="kpi-extra">Active grocery shoppers</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Avg. CP Penetration</div>
-            <div class="kpi-value">9.8%</div>
-            <div class="kpi-extra">Share of GMV with CP products</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Avg. Opportunity Score</div>
-            <div class="kpi-value">78.4 / 100</div>
-            <div class="kpi-extra">Opportunity–Product Matrix</div>
-          </div>
+                <template x-for="(key, index) in ['family', 'youth', 'health']">
+                    <a href="#" @click.prevent="switchTab(key)"
+                       :class="{'sidebar-item-active': currentTab === key}"
+                       class="sidebar-item flex items-center px-4 py-3 rounded-md transition-all duration-200 group">
+                        <span class="text-xl mr-3 group-hover:scale-110 transition-transform" x-text="db[key].emoji"></span>
+                        <span class="font-medium" x-text="db[key].name[lang]"></span>
+                    </a>
+                </template>
+            </nav>
         </div>
 
-        <div class="info-box">
-          <strong>How to read this demo / 如何使用：</strong><br />
-          • 这是一个概念级 UI，用于课堂展示 & 路演；数据为示例数据（可替换为你们的分析结果）。<br />
-          • 你可以依次点击顶部导航：<em>Market Analytics → Competitor Intel → Segmentation → Opportunity Matrix</em>，
-          就可以完整讲完海报上的四个 deliverables。
+        <!-- 底部工具栏 -->
+        <div class="p-4 border-t border-gray-200 bg-gray-50">
+            <!-- 语言切换 -->
+            <button @click="toggleLang()" class="flex items-center justify-center w-full px-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors mb-3">
+                <span class="mr-2">🌐</span>
+                <span x-text="lang === 'zh' ? 'Switch to English' : '切换至中文'"></span>
+            </button>
+            <div class="flex items-center justify-between text-xs text-gray-400">
+                <span>v2.1 Fix Build</span>
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+            </div>
         </div>
-      </div>
-    </section>
+    </aside>
 
-    <!-- ========== SECTION: MARKET ANALYTICS ========== -->
-    <section id="analytics" class="section">
-      <h2 class="section-title">
-        <span class="emoji">📈</span> Market Analytics Report（AI-Supported）
-      </h2>
-      <p class="section-subtitle">平台 & 城市层面的 GMV / 用户数 / CP 渗透率趋势分析</p>
+    <!-- 主内容区 -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden relative bg-gray-50">
 
-      <div class="card" style="margin-bottom:16px;">
-        <div class="filters">
-          <span class="pill">
-            <span class="icon">🌏</span> City:
-            <select id="citySelect">
-              <option value="Shanghai" selected>Shanghai</option>
-              <option value="Beijing">Beijing</option>
-              <option value="Guangzhou">Guangzhou</option>
-              <option value="Shenzhen">Shenzhen</option>
-            </select>
-          </span>
+        <!-- 顶部 Header -->
+        <header class="bg-white border-b border-gray-200 py-4 px-8 flex justify-between items-center shadow-sm z-10">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900" x-text="currentData.name[lang]"></h1>
+                <p class="text-sm text-gray-500 mt-1" x-text="currentData.subtitle[lang]"></p>
+            </div>
+            <div class="flex space-x-3">
+                <!-- 导出报告按钮 -->
+                <button @click="exportReport()"
+                        class="flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:text-blue-600 transition-colors shadow-sm">
+                    <span class="mr-2">📥</span>
+                    <span x-text="t('export_btn')"></span>
+                </button>
+                <!-- 发起活动按钮 -->
+                <button @click="openCampaignModal()"
+                        class="flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 hover:shadow-md transition-all shadow-sm shadow-blue-200">
+                    <span class="mr-2">🚀</span>
+                    <span x-text="t('launch_btn')"></span>
+                </button>
+            </div>
+        </header>
 
-          <span class="pill">
-            <span class="icon">🏪</span> Platform:
-            <select id="platformSelect">
-              <option value="Freshippo" selected>Freshippo</option>
-              <option value="Dingdong">Dingdong</option>
-              <option value="Metro">Metro</option>
-              <option value="ALDI">ALDI</option>
-            </select>
-          </span>
+        <!-- 滚动内容容器 -->
+        <div class="flex-1 overflow-y-auto p-8 scroll-smooth">
 
-          <span class="pill">
-            <span class="icon">⏱</span> Time Range:
-            <select id="timeSelect">
-              <option>Last 3 months</option>
-              <option>Last 6 months</option>
-              <option selected>Last 12 months</option>
-            </select>
-          </span>
-        </div>
+            <!-- 第一排：核心数据 & 雷达图 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
 
-        <div class="kpi-row">
-          <div class="kpi">
-            <div class="kpi-label">GMV – Selected Platform</div>
-            <div class="kpi-value" id="kpi-gmv">¥8.6B</div>
-            <div class="kpi-extra">Mock data · city-level</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Users – Selected Platform</div>
-            <div class="kpi-value" id="kpi-users">3.2M</div>
-            <div class="kpi-extra">Active shoppers</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">Avg. CP Penetration</div>
-            <div class="kpi-value" id="kpi-penetration">11.2%</div>
-            <div class="kpi-extra">GMV share of CP products</div>
-          </div>
-        </div>
-      </div>
+                <!-- 左侧：核心指标 (占 7/12) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- 画像特征卡片 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                            <span class="w-1.5 h-6 rounded-full bg-blue-500 mr-3"></span>
+                            <span x-text="t('key_traits')"></span>
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <template x-for="trait in currentData.traits">
+                                <div class="flex items-start p-4 bg-gray-50 rounded-xl hover:bg-blue-50 transition-colors duration-300 border border-transparent hover:border-blue-100">
+                                    <span class="text-2xl mr-4" x-text="trait.icon"></span>
+                                    <div>
+                                        <h4 class="font-bold text-gray-900 text-sm" x-text="trait.title[lang]"></h4>
+                                        <p class="text-xs text-gray-600 mt-1 leading-relaxed" x-text="trait.desc[lang]"></p>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <div class="section-description">
-            <strong>GMV Trend by Platform · 平台 GMV 趋势（Mock）</strong>
-          </div>
-          <canvas id="gmvChart" height="200"></canvas>
-        </div>
-        <div class="card">
-          <div class="section-description">
-            <strong>Users vs CP Penetration · 用户 vs 渗透率（最新一期）</strong>
-          </div>
-          <canvas id="scatterChart" height="200"></canvas>
-        </div>
-      </div>
+                    <!-- ROI 模拟器 -->
+                    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-xl shadow-lg p-6 text-white relative overflow-hidden">
+                        <!-- 装饰背景 -->
+                        <div class="absolute top-0 right-0 -mr-10 -mt-10 w-40 h-40 bg-white opacity-10 rounded-full blur-2xl"></div>
 
-      <div class="card" style="margin-top:16px;">
-        <div class="section-description">
-          <strong>🤖 AI Insight（示例文案，可替换为你们真实模型输出）</strong>
-        </div>
-        <div class="info-box" id="aiInsightBox">
-          在 Shanghai 中，<strong>Freshippo</strong> 过去 12 个月的 GMV 持续增长，
-          但 CP 渗透率仍低于 12%。这意味着平台整体在扩张，但 CP 品类尚未充分放量，
-          适合通过“预制菜 + 即烹鸡肉”的组合进行快速放量测试。
-        </div>
-      </div>
-    </section>
+                        <div class="relative z-10">
+                            <h4 class="text-sm font-bold opacity-90 mb-4 flex items-center">
+                                <span class="mr-2">🧮</span>
+                                <span x-text="t('roi_calculator')"></span>
+                            </h4>
+                            <div class="flex flex-col sm:flex-row items-center gap-6">
+                                <div class="flex-1 w-full">
+                                    <div class="flex justify-between text-xs mb-2 opacity-80">
+                                        <span x-text="t('budget_input')"></span>
+                                        <span class="font-mono">¥50,000</span>
+                                    </div>
+                                    <input type="range" min="1000" max="50000" step="1000" x-model="budget"
+                                           class="w-full h-2 bg-blue-900/50 rounded-lg appearance-none cursor-pointer accent-white">
+                                </div>
+                                <div class="text-center sm:text-right min-w-[120px]">
+                                    <div class="text-3xl font-bold font-mono tracking-tight">¥<span x-text="Number(budget).toLocaleString()"></span></div>
+                                    <div class="text-xs opacity-80 mt-1">
+                                        <span x-text="t('est_reach')"></span>:
+                                        <span class="font-bold text-yellow-300" x-text="Math.round(budget * currentData.roiFactor).toLocaleString()"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-    <!-- ========== SECTION: COMPETITOR INTELLIGENCE ========== -->
-    <section id="competitor" class="section">
-      <h2 class="section-title">
-        <span class="emoji">🏁</span> Interactive Competitor Intelligence Dashboard
-      </h2>
-      <p class="section-subtitle">
-        价格力、商品丰富度、履约速度、线下覆盖、数字化水平等多维度竞品画像
-      </p>
+                <!-- 右侧：雷达图 (占 5/12) -->
+                <div class="lg:col-span-5 bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-sm font-bold text-gray-500 uppercase tracking-wide" x-text="t('radar_title')"></h3>
+                        <span class="text-xs px-2 py-1 bg-gray-100 rounded text-gray-500">Live Data</span>
+                    </div>
+                    <div class="flex-1 relative min-h-[300px]">
+                        <canvas id="personaChart"></canvas>
+                    </div>
+                </div>
+            </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <div class="section-description">
-            <strong>Platform Competitive Profile · 平台竞争画像（Radar · Mock）</strong>
-          </div>
-          <canvas id="radarChart" height="220"></canvas>
-        </div>
-
-        <div class="card platform-list">
-          <div class="section-description">
-            <strong>Platform Summary · 平台小结（可照你们报告改文字）</strong>
-          </div>
-
-          <p><strong>Freshippo 盒马</strong><br />
-            – 线上 + 线下新零售体验；商品丰富度 & 履约速度优势明显。<br />
-            – 适合高附加值、创新类 CP 产品（即烹鸡肉、预制菜等）。</p>
-
-          <p><strong>Dingdong 叮咚买菜</strong><br />
-            – 前置仓即时零售，社区家庭为主；价格相对亲民。<br />
-            – 适合家庭装鸡肉、日常高频刚需品，做渗透率 + 频次。</p>
-
-          <p><strong>Metro 麦德龙</strong><br />
-            – 大卖场 + B2B 客户，线下覆盖强。<br />
-            – 适合大包装鸡肉、餐饮渠道专供规格，追求稳定需求。</p>
-
-          <p><strong>ALDI 奥乐齐</strong><br />
-            – 折扣店 & 自有品牌模型，价格竞争力突出。<br />
-            – 适合性价比路线、CP + 自有品牌合作的产品设计。</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== SECTION: SEGMENTATION ========== -->
-    <section id="segmentation" class="section">
-      <h2 class="section-title">
-        <span class="emoji">🧬</span> Segmentation Model Output
-      </h2>
-      <p class="section-subtitle">消费者细分 + 平台细分（示例文案，可直接对应你们报告）</p>
-
-      <div class="card" style="margin-bottom:16px;">
-        <div class="section-description">
-          <strong>Consumer Segments · 消费者细分（To C）</strong>
-        </div>
-
-        <div class="grid-4">
-          <div class="seg-card">
-            <div class="seg-title">Segment A: Busy Urban Professionals</div>
-            <div class="seg-sub">忙碌都市白领</div>
-            <p>• 25–35 岁，双职工，对时间极度敏感；<br />
-              • 主渠道：Freshippo / 叮咚 + 即时配送；<br />
-              • 需求：省时间、健康、方便做饭；<br />
-              • <strong>CP 机会：</strong>小份即烹鸡肉、15 分钟出餐预制菜。</p>
-          </div>
-
-          <div class="seg-card">
-            <div class="seg-title">Segment B: Value-Seeking Families</div>
-            <div class="seg-sub">注重性价比家庭</div>
-            <p>• 30–45 岁，有孩子，价格敏感度高；<br />
-              • 渠道：Metro + 折扣店 + 线上囤货；<br />
-              • 需求：大包装、稳定价格；<br />
-              • <strong>CP 机会：</strong>家庭装鸡肉、冷冻品、组合装。</p>
-          </div>
-
-          <div class="seg-card">
-            <div class="seg-title">Segment C: Health-Conscious Singles</div>
-            <div class="seg-sub">健康意识强单身人群</div>
-            <p>• 25–35 岁，一二线城市；<br />
-              • 关注溯源 & 营养标签；<br />
-              • 需求：低脂、高蛋白、轻加工；<br />
-              • <strong>CP 机会：</strong>健康鸡胸、即食轻食系列。</p>
-          </div>
-
-          <div class="seg-card">
-            <div class="seg-title">Segment D: Traditional Shoppers</div>
-            <div class="seg-sub">传统线下客群</div>
-            <p>• 40+，更信赖线下市场/超市；<br />
-              • 需求：看得见摸得着、品牌背书；<br />
-              • <strong>CP 机会：</strong>线下柜台新鲜鸡肉 + 品牌故事陈列。</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-description">
-          <strong>Platform Segments · 平台画像（To B）</strong>
+            <!-- 下方：增长策略 -->
+            <div class="mb-12">
+                <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
+                    <span class="mr-2">📈</span>
+                    <span x-text="t('growth_strategies')"></span>
+                </h3>
+                <div class="space-y-4">
+                    <template x-for="(strategy, index) in currentData.strategies">
+                        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden transition-all duration-300 hover:shadow-md">
+                            <!-- 卡片头 -->
+                            <button @click="strategy.open = !strategy.open"
+                                    class="w-full px-6 py-5 flex justify-between items-center bg-white hover:bg-gray-50/80 transition-colors text-left">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg mr-4 shadow-sm"
+                                          :class="strategy.colorClass">
+                                        <span x-text="strategy.icon"></span>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-bold text-gray-800 text-lg" x-text="strategy.title[lang]"></h5>
+                                        <p class="text-xs text-gray-400 mt-0.5" x-show="!strategy.open" x-text="t('click_expand')"></p>
+                                    </div>
+                                </div>
+                                <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 transition-transform duration-300"
+                                      :class="{'rotate-180 bg-blue-50 text-blue-600': strategy.open}">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </div>
+                            </button>
+                            <!-- 展开内容 -->
+                            <div x-show="strategy.open" x-collapse
+                                 class="px-6 py-6 bg-gray-50/50 border-t border-gray-100">
+                                <p class="text-gray-700 leading-relaxed mb-4" x-html="strategy.content[lang]"></p>
+                                <div class="flex flex-wrap gap-2 items-center">
+                                    <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider mr-2" x-text="t('case_study')"></span>
+                                    <template x-for="tag in strategy.tags">
+                                        <span class="px-3 py-1 text-xs font-medium text-blue-700 bg-blue-100 rounded-full border border-blue-200" x-text="tag[lang]"></span>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
         </div>
 
-        <div class="grid-4">
-          <div class="seg-card">
-            <div class="seg-title">Freshippo</div>
-            <div class="seg-sub">新零售体验型平台</div>
-            <p>适合做创新产品测试、高附加值产品展示，支持线上线下联动、会员权益设计。</p>
-          </div>
-          <div class="seg-card">
-            <div class="seg-title">Dingdong</div>
-            <div class="seg-sub">即时零售高频平台</div>
-            <p>适合冲渗透率 + 频次的爆款单品，通过大促 + 社区运营迅速拉升销量。</p>
-          </div>
-          <div class="seg-card">
-            <div class="seg-title">Metro</div>
-            <div class="seg-sub">大包装 & B2B 为主</div>
-            <p>适合布局餐饮渠道、团餐客户，主打稳定质量和性价比，追求长期合作。</p>
-          </div>
-          <div class="seg-card">
-            <div class="seg-title">ALDI</div>
-            <div class="seg-sub">折扣 + 自有品牌</div>
-            <p>适合和自有品牌合作开发高性价比鸡肉/蛋品，用“进口 + CP 品质”讲故事。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== SECTION: OPPORTUNITY MATRIX ========== -->
-    <section id="matrix" class="section">
-      <h2 class="section-title">
-        <span class="emoji">🎯</span> Opportunity–Product Matrix Simulation
-      </h2>
-      <p class="section-subtitle">
-        城市 × 平台 × 品类 的机会矩阵（颜色越深 = 机会评分越高）
-      </p>
-
-      <div class="card">
-        <div class="filters">
-          <span class="pill">
-            <span class="icon">🌏</span> City:
-            <select id="matrixCity">
-              <option value="Shanghai" selected>Shanghai</option>
-              <option value="Beijing">Beijing</option>
-              <option value="Guangzhou">Guangzhou</option>
-              <option value="Shenzhen">Shenzhen</option>
-            </select>
-          </span>
-
-          <span class="pill">
-            <span class="icon">🏪</span> Platform:
-            <select id="matrixPlatform">
-              <option value="Freshippo" selected>Freshippo</option>
-              <option value="Dingdong">Dingdong</option>
-              <option value="Metro">Metro</option>
-              <option value="ALDI">ALDI</option>
-            </select>
-          </span>
-
-          <span class="pill">
-            <span class="icon">📈</span> Scenario:
-            <select id="scenarioSelect">
-              <option value="base" selected>Base Case</option>
-              <option value="optimistic">Optimistic</option>
-              <option value="conservative">Conservative</option>
-            </select>
-          </span>
+        <!-- 交互反馈 Toast -->
+        <div x-show="showToast" x-transition.opacity.duration.500ms
+             class="fixed bottom-6 right-6 bg-gray-900 text-white px-6 py-4 rounded-lg shadow-2xl z-50 flex items-center space-x-3">
+            <div x-show="toastType === 'loading'" class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            <div x-show="toastType === 'success'" class="text-green-400 text-xl">✓</div>
+            <span x-text="toastMessage"></span>
         </div>
 
-        <div class="section-description">
-          下面的矩阵展示：在所选城市 & 平台下，不同 <strong>CP 产品品类</strong> 的机会评分（0–100）。
-          可用于回答：<em>“这里优先推哪一类产品？”</em>
+        <!-- 营销活动 Modal -->
+        <div x-show="showModal" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true" style="display: none;">
+            <div x-show="showModal" x-transition.opacity class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+            <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                <div x-show="showModal" x-transition.scale
+                     class="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
+                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                        <div class="sm:flex sm:items-start">
+                            <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 sm:mx-0 sm:h-10 sm:w-10">
+                                <span class="text-blue-600 text-xl">🚀</span>
+                            </div>
+                            <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                                <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title" x-text="t('modal_title')"></h3>
+                                <div class="mt-4 space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700" x-text="t('target_audience')"></label>
+                                        <div class="mt-1 p-2 bg-gray-100 rounded-md text-gray-900 font-bold" x-text="currentData.name[lang]"></div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700" x-text="t('budget_confirm')"></label>
+                                        <div class="mt-1 flex rounded-md shadow-sm">
+                                            <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">¥</span>
+                                            <input type="text" x-model="budget" readonly class="flex-1 min-w-0 block w-full px-3 py-2 rounded-none rounded-r-md border-gray-300 bg-gray-50 sm:text-sm">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                        <button type="button" @click="confirmCampaign()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm">
+                            <span x-text="t('confirm_launch')"></span>
+                        </button>
+                        <button type="button" @click="showModal = false" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
+                            <span x-text="t('cancel')"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <table class="matrix-table" id="matrixTable">
-          <thead>
-            <tr>
-              <th>Category 品类</th>
-              <th>Opportunity Score</th>
-              <th>CP Fit 匹配度</th>
-              <th>Tag 标签</th>
-            </tr>
-          </thead>
-          <tbody>
-            <!-- JS 动态填充 -->
-          </tbody>
-        </table>
+    </main>
 
-        <div class="section-description" style="margin-top:14px;">
-          <strong>🔍 单元格详情 · Detail</strong>
-        </div>
-        <div id="matrixDetail" style="font-size:12px; line-height:1.7; margin-top:4px;">
-          点击上表中的某一行，可以查看简要策略建议。
-        </div>
-      </div>
-    </section>
-  </main>
+    <script>
+        // 翻译字典
+        const translations = {
+            zh: {
+                target_personas: '目标人群画像',
+                export_btn: '导出洞察报告',
+                launch_btn: '发起营销活动',
+                key_traits: '核心画像特征',
+                roi_calculator: '营销 ROI 模拟器',
+                budget_input: '投入预算 (CNY)',
+                est_reach: '预计触达人数',
+                radar_title: '属性分布雷达图',
+                growth_strategies: '增长策略建议',
+                click_expand: '点击展开详情',
+                case_study: '相关案例',
+                modal_title: '确认发起营销活动',
+                target_audience: '目标受众',
+                budget_confirm: '确认预算',
+                confirm_launch: '确认并发送',
+                cancel: '取消',
+                toast_generating: '正在生成 PDF 报告...',
+                toast_success: '报告已下载到本地！',
+                toast_sent: '活动指令已发送至营销系统！',
+                radar_labels: ['价格敏感度', '食品安全关注', '便利性需求', '尝新意愿', '品牌忠诚度']
+            },
+            en: {
+                target_personas: 'Target Personas',
+                export_btn: 'Export Report',
+                launch_btn: 'Launch Campaign',
+                key_traits: 'Key Characteristics',
+                roi_calculator: 'Campaign ROI Simulator',
+                budget_input: 'Budget Input (CNY)',
+                est_reach: 'Est. Reach',
+                radar_title: 'Attribute Radar Chart',
+                growth_strategies: 'Growth Strategies',
+                click_expand: 'Click to expand',
+                case_study: 'Case Studies',
+                modal_title: 'Confirm Campaign Launch',
+                target_audience: 'Target Audience',
+                budget_confirm: 'Confirmed Budget',
+                confirm_launch: 'Confirm & Launch',
+                cancel: 'Cancel',
+                toast_generating: 'Generating PDF Report...',
+                toast_success: 'Report downloaded successfully!',
+                toast_sent: 'Campaign instructions sent to Marketing OS!',
+                radar_labels: ['Price Sensitivity', 'Food Safety', 'Convenience', 'Novelty Seeking', 'Brand Loyalty']
+            }
+        };
 
-  <script>
-    // ========== 导航切换 ==========
-    const navButtons = document.querySelectorAll(".nav-btn");
-    const sections = document.querySelectorAll(".section");
+        // 核心数据 (含中英双语)
+        const database = {
+            family: {
+                name: { zh: "家庭型消费者 (28-50岁)", en: "Value-Seeking Families (28-50)" },
+                subtitle: { zh: "追求安全与性价比 | 高复购率群体", en: "Safety & Value Focused | High Retention Group" },
+                emoji: "🏠",
+                roiFactor: 0.85,
+                // [价格, 安全, 便利, 尝新, 忠诚]
+                chartData: [85, 95, 60, 40, 90],
+                traits: [
+                    { icon: "💰", title: { zh: "价格敏感", en: "Price Sensitive" }, desc: { zh: "关注大包装折扣，家庭预算控制严格", en: "Focus on bulk discounts, strict budget control." } },
+                    { icon: "🛡️", title: { zh: "安全至上", en: "Safety First" }, desc: { zh: "儿童食品必须可溯源，信赖大品牌", en: "Traceability is key for kids' food, trust big brands." } },
+                    { icon: "📅", title: { zh: "计划性囤货", en: "Planned Stocking" }, desc: { zh: "周度采买，偏好大卖场与社区团购", en: "Weekly shopping, prefers hypermarkets & group buying." } },
+                    { icon: "🍲", title: { zh: "高频复购", en: "High Frequency" }, desc: { zh: "鸡蛋、禽肉、冷冻食品是刚需", en: "Eggs, poultry, and frozen foods are staples." } }
+                ],
+                strategies: [
+                    {
+                        title: { zh: "产品策略：家庭场景专属", en: "Product: Family Scenarios" },
+                        icon: "📦", colorClass: "bg-orange-100 text-orange-600",
+                        content: { zh: "推出<b>家庭囤货组合装</b>。例如“3口之家工作日餐包”，解决一周晚餐规划。", en: "Launch <b>Family Bulk Packs</b>. E.g., 'Weekday Meal Kit for 3', solving weekly dinner planning." },
+                        tags: [{zh: "叮咚买菜", en: "Dingdong"}, {zh: "麦德龙", en: "Metro"}],
+                        open: true
+                    },
+                    {
+                        title: { zh: "价格体系：梯度定价", en: "Pricing: Tiered Value" },
+                        icon: "🏷️", colorClass: "bg-green-100 text-green-600",
+                        content: { zh: "让大包装单价比小包装更划算，放大“组合装折扣”，利用价格锚点引导囤货。", en: "Make bulk unit prices lower. Highlight 'Bundle Discounts' to encourage stocking." },
+                        tags: [{zh: "多买多折", en: "Volume Discount"}],
+                        open: false
+                    }
+                ]
+            },
+            youth: {
+                name: { zh: "年轻便捷人群 (18-35岁)", en: "Busy Urban Professionals (18-35)" },
+                subtitle: { zh: "效率至上 | 懒人经济与颜值种草", en: "Efficiency First | Convenience & Social Trends" },
+                emoji: "⚡",
+                roiFactor: 1.6,
+                // [价格, 安全, 便利, 尝新, 忠诚]
+                chartData: [45, 60, 98, 90, 35],
+                traits: [
+                    { icon: "⏳", title: { zh: "时间敏感", en: "Time Poor" }, desc: { zh: "省时 > 价格，5-10分钟必须解决一餐", en: "Time > Price. Meals must be ready in 5-10 mins." } },
+                    { icon: "🤳", title: { zh: "社交种草", en: "Trend Driven" }, desc: { zh: "易受抖音/小红书影响，颜值即正义", en: "Influenced by TikTok/Red, visuals matter." } },
+                    { icon: "🏪", title: { zh: "即时满足", en: "Instant Gratification" }, desc: { zh: "依赖便利店/外卖，不做饭", en: "Relies on CVS/Delivery, rarely cooks." } },
+                    { icon: "🍱", title: { zh: "一人食", en: "Solo Dining" }, desc: { zh: "小份量，便携包装，即拿即走", en: "Small portions, portable packaging, grab-and-go." } }
+                ],
+                strategies: [
+                    {
+                        title: { zh: "产品策略：5分钟快手菜", en: "Product: 5-Min Ready Meals" },
+                        icon: "⚡", colorClass: "bg-yellow-100 text-yellow-600",
+                        content: { zh: "开发免洗免切、微波即食产品。如“加班补能套餐”、“宿舍无火料理”。", en: "Develop no-wash, microwave-ready meals. E.g., 'Overtime Power Pack'." },
+                        tags: [{zh: "快手菜", en: "Ready-to-cook"}, {zh: "自热锅", en: "Self-heating"}],
+                        open: true
+                    },
+                    {
+                        title: { zh: "渠道布局：CVS与外卖", en: "Channel: CVS & Delivery" },
+                        icon: "🛵", colorClass: "bg-purple-100 text-purple-600",
+                        content: { zh: "铺货便利店，强调“即拿即走”。外卖打造“30分钟极速达熟食”。", en: "Stock in CVS for grab-and-go. Optimize delivery for '30-min Hot Food'." },
+                        tags: [{zh: "全家便当", en: "FamilyMart"}, {zh: "美团", en: "Meituan"}],
+                        open: false
+                    }
+                ]
+            },
+            health: {
+                name: { zh: "健康意识群体 (25-55岁)", en: "Health-Conscious (25-55)" },
+                subtitle: { zh: "科学饮食 | 成分党与功能溢价", en: "Scientific Diet | Ingredient Focus & Premium" },
+                emoji: "🥗",
+                roiFactor: 0.7,
+                // [价格, 安全, 便利, 尝新, 忠诚]
+                chartData: [30, 98, 65, 70, 85],
+                traits: [
+                    { icon: "🔬", title: { zh: "成分党", en: "Ingredient Focus" }, desc: { zh: "死磕营养标签，关注蛋白/脂肪/卡路里", en: "Scrutinizes labels: Protein/Fat/Calories." } },
+                    { icon: "💪", title: { zh: "健身友好", en: "Fitness Friendly" }, desc: { zh: "高蛋白需求强，愿为功能付溢价", en: "High protein demand, pays premium for function." } },
+                    { icon: "📦", title: { zh: "极致透明", en: "Radical Transparency" }, desc: { zh: "要求生产日期、饲养方式清晰可见", en: "Demands clear production dates & farming methods." } },
+                    { icon: "🥗", title: { zh: "科学饮食", en: "Scientific Diet" }, desc: { zh: "生活方式管理，接受功能性食品", en: "Lifestyle management, accepts functional foods." } }
+                ],
+                strategies: [
+                    {
+                        title: { zh: "产品策略：专业功能线", en: "Product: Functional Line" },
+                        icon: "🏋️", colorClass: "bg-teal-100 text-teal-600",
+                        content: { zh: "高蛋白鸡胸肉（蛋白≥25g）、低脂预制菜（<250卡）。精准控制营养配比。", en: "High-protein chicken (≥25g), Low-fat meals (<250kcal). Precise nutritional control." },
+                        tags: [{zh: "薄荷健康", en: "Boohee"}, {zh: "超级零", en: "SuperZero"}],
+                        open: true
+                    },
+                    {
+                        title: { zh: "包装升级：数据前置", en: "Pkg: Data Front-Loading" },
+                        icon: "📊", colorClass: "bg-indigo-100 text-indigo-600",
+                        content: { zh: "包装正面醒目展示核心数据（如 25g蛋白），清晰区分保质期与生产日期。", en: "Highlight core data (e.g., 25g Protein) on front. Clearly distinguish dates." },
+                        tags: [{zh: "清洁标签", en: "Clean Label"}],
+                        open: false
+                    }
+                ]
+            }
+        };
 
-    navButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        navButtons.forEach((b) => b.classList.remove("active"));
-        sections.forEach((sec) => sec.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.target).classList.add("active");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    });
+        // Alpine.js 应用逻辑
+        function app() {
+            return {
+                lang: 'zh', // 默认语言
+                currentTab: 'family',
+                db: database,
+                currentData: database.family,
+                budget: 5000,
+                chartInstance: null,
 
-    // ========== 示例数据（简化版） ==========
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+                // UI 状态
+                showToast: false,
+                toastMessage: '',
+                toastType: 'success',
+                showModal: false,
 
-    const gmvMock = {
-      Freshippo: [12, 13, 14, 16, 18, 19, 20, 21, 23, 25, 26, 28],
-      Dingdong: [10, 11, 11.5, 12.5, 14, 15, 16, 17, 18, 18.5, 19, 20],
-      Metro: [8, 8.5, 9, 9.5, 10, 10.5, 10.5, 11, 11.2, 11.4, 11.8, 12],
-      ALDI: [7, 7.5, 8, 8.3, 8.6, 9, 9.4, 9.8, 10.2, 10.6, 11, 11.3],
-    };
+                init() {
+                    this.renderChart();
+                },
 
-    const scatterMock = [
-      { platform: "Freshippo", users: 3.2, penetration: 0.112 },
-      { platform: "Dingdong", users: 2.8, penetration: 0.095 },
-      { platform: "Metro", users: 1.1, penetration: 0.085 },
-      { platform: "ALDI", users: 0.9, penetration: 0.075 },
-    ];
+                // 辅助函数：获取翻译
+                t(key) {
+                    return translations[this.lang][key] || key;
+                },
 
-    // Opportunity Matrix 示例（简单写死一份表）
-    const categories = ["Fresh Chicken", "Eggs", "Ready-to-cook", "Frozen Products"];
-    const matrixMock = {
-      Shanghai: {
-        Freshippo: [90, 72, 88, 70],
-        Dingdong: [86, 74, 82, 68],
-        Metro: [78, 80, 65, 88],
-        ALDI: [75, 85, 60, 82],
-      },
-      Beijing: {
-        Freshippo: [88, 70, 85, 67],
-        Dingdong: [83, 73, 80, 66],
-        Metro: [77, 79, 64, 86],
-        ALDI: [72, 82, 58, 80],
-      },
-      Guangzhou: {
-        Freshippo: [84, 68, 80, 64],
-        Dingdong: [85, 70, 78, 65],
-        Metro: [74, 76, 62, 82],
-        ALDI: [71, 80, 56, 78],
-      },
-      Shenzhen: {
-        Freshippo: [86, 69, 82, 65],
-        Dingdong: [84, 71, 79, 66],
-        Metro: [76, 77, 63, 84],
-        ALDI: [73, 81, 57, 79],
-      },
-    };
+                toggleLang() {
+                    this.lang = this.lang === 'zh' ? 'en' : 'zh';
+                    this.updateChart(); // 更新图表标签语言
+                },
 
-    function scoreToFit(score) {
-      if (score >= 85) return "High";
-      if (score >= 75) return "Medium";
-      return "Low";
-    }
+                switchTab(tab) {
+                    this.currentTab = tab;
+                    this.currentData = this.db[tab];
+                    // 重置策略折叠状态
+                    this.currentData.strategies.forEach((s, i) => s.open = (i === 0));
+                    this.updateChart();
+                },
 
-    function scoreToTag(score, fit) {
-      if (score >= 85 && fit === "High") return { label: "⭐ Quick Win", type: "green" };
-      if (score >= 80) return { label: "🚀 Invest & Scale", type: "yellow" };
-      if (score >= 70) return { label: "🔍 Explore", type: "yellow" };
-      return { label: "⛔ De-prioritise", type: "red" };
-    }
+                // 模拟导出报告
+                exportReport() {
+                    this.toastType = 'loading';
+                    this.toastMessage = this.t('toast_generating');
+                    this.showToast = true;
 
-    // ========== Chart.js 图表 ==========
-    // GMV 折线
-    const gmvCtx = document.getElementById("gmvChart").getContext("2d");
-    const gmvChart = new Chart(gmvCtx, {
-      type: "line",
-      data: {
-        labels: months,
-        datasets: [
-          {
-            label: "Freshippo",
-            data: gmvMock.Freshippo,
-            borderColor: "#1e8b4a",
-            tension: 0.3,
-          },
-          {
-            label: "Dingdong",
-            data: gmvMock.Dingdong,
-            borderColor: "#f4b000",
-            tension: 0.3,
-          },
-          {
-            label: "Metro",
-            data: gmvMock.Metro,
-            borderColor: "#4285f4",
-            tension: 0.3,
-          },
-          {
-            label: "ALDI",
-            data: gmvMock.ALDI,
-            borderColor: "#8e24aa",
-            tension: 0.3,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        plugins: {
-          legend: { position: "bottom" },
-        },
-        scales: {
-          y: {
-            title: { display: true, text: "GMV (¥ Billion, Mock)" },
-          },
-        },
-      },
-    });
+                    setTimeout(() => {
+                        this.toastType = 'success';
+                        this.toastMessage = this.t('toast_success');
+                        setTimeout(() => this.showToast = false, 3000);
+                    }, 1500);
+                },
 
-    // 用户 vs 渗透率散点
-    const scatterCtx = document.getElementById("scatterChart").getContext("2d");
-    const scatterChart = new Chart(scatterCtx, {
-      type: "scatter",
-      data: {
-        datasets: scatterMock.map((d, idx) => ({
-          label: d.platform,
-          data: [{ x: d.users, y: d.penetration * 100 }],
-          backgroundColor: ["#1e8b4a", "#f4b000", "#4285f4", "#8e24aa"][idx],
-          pointRadius: 5,
-        })),
-      },
-      options: {
-        plugins: {
-          legend: { position: "bottom" },
-        },
-        scales: {
-          x: {
-            title: { display: true, text: "Users (Million, Mock)" },
-          },
-          y: {
-            title: { display: true, text: "CP Penetration (%)" },
-            min: 6,
-            max: 14,
-          },
-        },
-      },
-    });
+                // 打开营销弹窗
+                openCampaignModal() {
+                    this.showModal = true;
+                },
 
-    // 竞品雷达图
-    const radarCtx = document.getElementById("radarChart").getContext("2d");
-    new Chart(radarCtx, {
-      type: "radar",
-      data: {
-        labels: [
-          "Price Competitiveness",
-          "Assortment",
-          "Fulfilment Speed",
-          "Offline Coverage",
-          "Digitalisation",
-        ],
-        datasets: [
-          {
-            label: "Freshippo",
-            data: [60, 90, 85, 70, 88],
-            borderColor: "#1e8b4a",
-            backgroundColor: "rgba(30,139,74,0.2)",
-          },
-          {
-            label: "Dingdong",
-            data: [75, 80, 90, 50, 82],
-            borderColor: "#f4b000",
-            backgroundColor: "rgba(244,176,0,0.2)",
-          },
-          {
-            label: "Metro",
-            data: [70, 75, 60, 95, 65],
-            borderColor: "#4285f4",
-            backgroundColor: "rgba(66,133,244,0.2)",
-          },
-          {
-            label: "ALDI",
-            data: [88, 70, 55, 80, 60],
-            borderColor: "#8e24aa",
-            backgroundColor: "rgba(142,36,170,0.2)",
-          },
-        ],
-      },
-      options: {
-        plugins: {
-          legend: { position: "bottom" },
-        },
-        scales: {
-          r: { min: 40, max: 100, ticks: { stepSize: 10 } },
-        },
-      },
-    });
+                // 确认发起活动
+                confirmCampaign() {
+                    this.showModal = false;
+                    this.toastType = 'success';
+                    this.toastMessage = this.t('toast_sent');
+                    this.showToast = true;
+                    setTimeout(() => this.showToast = false, 3000);
+                },
 
-    // ========== Analytics KPI & Insight 简单联动 ==========
-    const citySelect = document.getElementById("citySelect");
-    const platformSelect = document.getElementById("platformSelect");
-    const aiInsightBox = document.getElementById("aiInsightBox");
+                // 图表渲染逻辑
+                renderChart() {
+                    const ctx = document.getElementById('personaChart').getContext('2d');
+                    this.chartInstance = new Chart(ctx, {
+                        type: 'radar',
+                        data: {
+                            labels: translations[this.lang].radar_labels,
+                            datasets: [{
+                                label: 'Score',
+                                data: this.currentData.chartData,
+                                fill: true,
+                                backgroundColor: 'rgba(37, 99, 235, 0.2)', // blue-600 with opacity
+                                borderColor: 'rgb(37, 99, 235)',
+                                pointBackgroundColor: 'rgb(37, 99, 235)',
+                                pointBorderColor: '#fff',
+                                pointHoverBackgroundColor: '#fff',
+                                pointHoverBorderColor: 'rgb(37, 99, 235)',
+                                pointRadius: 4
+                            }]
+                        },
+                        options: {
+                            elements: { line: { tension: 0.3 } },
+                            scales: {
+                                r: {
+                                    angleLines: { color: '#e5e7eb' },
+                                    grid: { color: '#e5e7eb' },
+                                    pointLabels: {
+                                        font: { size: 12, family: "'Inter', sans-serif" },
+                                        color: '#6b7280' // gray-500
+                                    },
+                                    suggestedMin: 0,
+                                    suggestedMax: 100,
+                                    ticks: { display: false, stepSize: 20 }
+                                }
+                            },
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: 'rgba(17, 24, 39, 0.9)',
+                                    padding: 10,
+                                    cornerRadius: 8
+                                }
+                            },
+                            maintainAspectRatio: false
+                        }
+                    });
+                },
 
-    function updateAnalyticsKPI() {
-      const plat = platformSelect.value;
-      // 直接用折线图数据简单计算一下总和作为“示例”
-      const arr = gmvMock[plat];
-      const sum = arr.reduce((a, b) => a + b, 0);
-      document.getElementById("kpi-gmv").textContent = "¥" + sum.toFixed(1) + "B";
-      document.getElementById("kpi-users").textContent =
-        (2.5 + Math.random() * 1.2).toFixed(1) + "M";
-      document.getElementById("kpi-penetration").textContent =
-        (8 + Math.random() * 4).toFixed(1) + "%";
-
-      aiInsightBox.innerHTML =
-        "在 <strong>" +
-        citySelect.value +
-        "</strong> 中，<strong>" +
-        plat +
-        "</strong> 的 GMV 持续增长，CP 渗透率仍有提升空间。<br>建议在该平台优先推进：<em>高附加值鸡肉 + 预制菜组合</em>，先从核心城市做试点。";
-    }
-
-    citySelect.addEventListener("change", updateAnalyticsKPI);
-    platformSelect.addEventListener("change", updateAnalyticsKPI);
-    updateAnalyticsKPI();
-
-    // ========== Opportunity Matrix 渲染 ==========
-    const matrixCity = document.getElementById("matrixCity");
-    const matrixPlatform = document.getElementById("matrixPlatform");
-    const scenarioSelect = document.getElementById("scenarioSelect");
-    const matrixTableBody = document.querySelector("#matrixTable tbody");
-    const matrixDetail = document.getElementById("matrixDetail");
-
-    function scoreColor(score) {
-      // 60~95 映射到绿色深浅
-      const min = 55;
-      const max = 95;
-      const ratio = (score - min) / (max - min);
-      const g = 200 + Math.round(40 * (1 - ratio));
-      const r = 220 - Math.round(60 * ratio);
-      return `rgb(${r},${g},${r})`;
-    }
-
-    function renderMatrix() {
-      const c = matrixCity.value;
-      const p = matrixPlatform.value;
-      let baseScores = matrixMock[c][p].slice();
-
-      // 简单根据情景做一点点变化
-      if (scenarioSelect.value === "optimistic") {
-        baseScores = baseScores.map((s) => Math.min(100, s + 5));
-      } else if (scenarioSelect.value === "conservative") {
-        baseScores = baseScores.map((s) => Math.max(40, s - 5));
-      }
-
-      matrixTableBody.innerHTML = "";
-      baseScores.forEach((score, idx) => {
-        const fit = scoreToFit(score);
-        const tagInfo = scoreToTag(score, fit);
-
-        const tr = document.createElement("tr");
-        tr.dataset.category = categories[idx];
-        tr.dataset.score = score;
-        tr.dataset.fit = fit;
-
-        const tdCat = document.createElement("td");
-        tdCat.textContent = categories[idx];
-
-        const tdScore = document.createElement("td");
-        tdScore.textContent = score;
-        tdScore.style.backgroundColor = scoreColor(score);
-
-        const tdFit = document.createElement("td");
-        tdFit.textContent = fit;
-
-        const tdTag = document.createElement("td");
-        const spanTag = document.createElement("span");
-        spanTag.textContent = tagInfo.label;
-        spanTag.className = "tag";
-        if (tagInfo.type === "red") spanTag.classList.add("red");
-        if (tagInfo.type === "yellow") spanTag.classList.add("yellow");
-        tdTag.appendChild(spanTag);
-
-        tr.appendChild(tdCat);
-        tr.appendChild(tdScore);
-        tr.appendChild(tdFit);
-        tr.appendChild(tdTag);
-        matrixTableBody.appendChild(tr);
-      });
-
-      matrixDetail.innerHTML =
-        "已展示 <strong>" +
-        c +
-        "</strong> × <strong>" +
-        p +
-        "</strong> 的机会-产品矩阵。点击上表中的任意一行查看具体策略建议。";
-
-      // 行点击事件
-      Array.from(matrixTableBody.querySelectorAll("tr")).forEach((row) => {
-        row.addEventListener("click", () => {
-          const cat = row.dataset.category;
-          const score = parseInt(row.dataset.score, 10);
-          const fit = row.dataset.fit;
-          const tag = scoreToTag(score, fit).label;
-
-          let suggestion = "";
-          if (tag.includes("Quick Win")) {
-            suggestion =
-              "这是一个 <strong>高机会 + 高匹配度</strong> 的组合，建议作为 Quick Win 优先推进，可在核心城市先行试点，通过联合营销和独家规格迅速放量。";
-          } else if (tag.includes("Invest")) {
-            suggestion =
-              "机会评分较高，建议中期重点投入，如通过价格策略、联合促销或产品线升级，观察销售反馈后逐步扩大规模。";
-          } else if (tag.includes("Explore")) {
-            suggestion =
-              "属于值得探索的方向，可先做小规模测试或区域试点，收集数据与反馈，再决定是否升级为重点品类。";
-          } else {
-            suggestion =
-              "当前机会有限，可保持基础供应，将资源优先投向机会评分更高的品类组合。";
-          }
-
-          matrixDetail.innerHTML =
-            "<strong>City 城市：</strong>" +
-            c +
-            " · <strong>Platform 平台：</strong>" +
-            p +
-            " · <strong>Category 品类：</strong>" +
-            cat +
-            "<br><strong>Opportunity Score：</strong>" +
-            score +
-            " / 100 · <strong>CP Fit：</strong>" +
-            fit +
-            "<br><strong>Tag：</strong>" +
-            tag +
-            "<br><br>" +
-            suggestion;
-        });
-      });
-    }
-
-    matrixCity.addEventListener("change", renderMatrix);
-    matrixPlatform.addEventListener("change", renderMatrix);
-    scenarioSelect.addEventListener("change", renderMatrix);
-    renderMatrix();
-  </script>
+                updateChart() {
+                    if(this.chartInstance) {
+                        this.chartInstance.data.datasets[0].data = this.currentData.chartData;
+                        this.chartInstance.data.labels = translations[this.lang].radar_labels;
+                        this.chartInstance.update();
+                    }
+                }
+            }
+        }
+    </script>
 </body>
 </html>
